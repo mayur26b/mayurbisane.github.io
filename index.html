@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAYUR — Photography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inconsolata:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #080808; --dark: #111; --card: #161616; --border: #222;
+    --muted: #444; --dim: #888; --text: #ccc; --white: #f0ece4;
+    --gold: #c9a84c; --gold-dim: #7a5f28; --red: #c0392b;
+    --green: #27ae60;
+    --mono: 'Inconsolata', monospace; --serif: 'Cormorant Garamond', serif;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--text); font-family: var(--serif); min-height: 100vh; cursor: crosshair; }
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.35;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+
+  /* HEADER */
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent); }
+  .logo { font-family: var(--serif); font-size: 1.1rem; font-weight: 300; letter-spacing: 0.4em; color: var(--white); text-transform: uppercase; }
+  .logo span { color: var(--gold); }
+  nav { display: flex; gap: 32px; }
+  nav a { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.2em; color: var(--dim); text-decoration: none; text-transform: uppercase; transition: color 0.3s; }
+  nav a:hover { color: var(--gold); }
+
+  /* HERO */
+  #hero { height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 60px 40px; position: relative; overflow: hidden; }
+  #hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: brightness(0.35) contrast(1.2); transition: background-image 1s ease; }
+  .hero-content { position: relative; z-index: 2; }
+  .hero-eyebrow { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.35em; color: var(--gold); text-transform: uppercase; margin-bottom: 16px; }
+  .hero-title { font-family: var(--serif); font-size: clamp(3rem, 8vw, 7rem); font-weight: 300; line-height: 0.9; color: var(--white); margin-bottom: 24px; }
+  .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-meta { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.2em; color: var(--dim); display: flex; gap: 24px; }
+  #visit-count-display { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.15em; color: var(--gold-dim); position: absolute; bottom: 60px; right: 40px; }
+
+  /* STATS */
+  #stats-bar { background: var(--dark); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 24px 40px; display: flex; gap: 48px; justify-content: center; flex-wrap: wrap; }
+  .stat-item { text-align: center; }
+  .stat-number { font-family: var(--serif); font-size: 2rem; font-weight: 300; color: var(--white); display: block; }
+  .stat-label { font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.25em; color: var(--dim); text-transform: uppercase; }
+
+  /* ALBUMS */
+  #albums-section { padding: 0 40px 80px; }
+  .section-header { padding: 80px 0 40px; display: flex; align-items: baseline; gap: 24px; border-bottom: 1px solid var(--border); margin-bottom: 2px; }
+  .section-title { font-family: var(--serif); font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 300; color: var(--white); }
+  .section-count { font-family: var(--mono); font-size: 0.65rem; color: var(--dim); letter-spacing: 0.2em; }
+  #albums-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2px; }
+  .album-card { position: relative; aspect-ratio: 4/3; overflow: hidden; cursor: pointer; background: var(--card); }
+  .album-cover { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.6) contrast(1.1) saturate(0.8); transition: transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.4s; display: block; }
+  .album-cover-placeholder { width: 100%; height: 100%; background: linear-gradient(135deg,#1a1a1a,#0d0d0d); display: flex; align-items: center; justify-content: center; color: var(--muted); font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.2em; }
+  .album-card:hover .album-cover { transform: scale(1.05); filter: brightness(0.35) contrast(1.2) saturate(0.7); }
+  .album-always-visible { position: absolute; bottom: 0; left: 0; right: 0; padding: 24px; background: linear-gradient(to top, rgba(0,0,0,0.85), transparent); pointer-events: none; }
+  .album-name { font-family: var(--serif); font-size: 1.3rem; font-weight: 300; color: var(--white); }
+  .album-info { font-family: var(--mono); font-size: 0.6rem; color: var(--dim); letter-spacing: 0.2em; margin-top: 4px; }
+  .album-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent 60%); padding: 24px; display: flex; flex-direction: column; justify-content: flex-end; opacity: 0; transition: opacity 0.4s; }
+  .album-card:hover .album-overlay { opacity: 1; }
+  .album-open-btn { margin-top: 12px; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.25em; color: var(--gold); text-transform: uppercase; border: 1px solid var(--gold-dim); padding: 6px 14px; width: fit-content; cursor: pointer; background: transparent; transition: background 0.3s, color 0.3s; }
+  .album-open-btn:hover { background: var(--gold); color: var(--black); }
+
+  /* ALBUM VIEWER */
+  #album-viewer { display: none; position: fixed; inset: 0; z-index: 200; background: var(--black); overflow-y: auto; }
+  #album-viewer.active { display: block; }
+  .viewer-header { position: sticky; top: 0; z-index: 10; background: rgba(8,8,8,0.97); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  .viewer-title { font-family: var(--serif); font-size: 1.4rem; font-weight: 300; color: var(--white); }
+  .viewer-close { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.25em; color: var(--text); cursor: pointer; background: none; border: 1px solid var(--border); padding: 8px 16px; transition: color 0.3s, border-color 0.3s; }
+  .viewer-close:hover { color: var(--gold); border-color: var(--gold-dim); }
+  #album-photos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2px; padding: 2px; }
+  .photo-thumb { aspect-ratio: 1; overflow: hidden; cursor: pointer; position: relative; background: var(--card); }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.75) contrast(1.05) saturate(0.85); transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.3s; display: block; }
+  .photo-thumb:hover img { transform: scale(1.08); filter: brightness(0.5) contrast(1.15) saturate(0.7); }
+  .photo-view-count { position: absolute; bottom: 8px; right: 10px; font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.15em; color: var(--gold); opacity: 0; transition: opacity 0.3s; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
+  .photo-thumb:hover .photo-view-count { opacity: 1; }
+
+  /* LIGHTBOX */
+  #lightbox { display: none; position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.97); align-items: center; justify-content: center; flex-direction: column; }
+  #lightbox.active { display: flex; }
+  #lightbox-img { max-width: 90vw; max-height: 82vh; object-fit: contain; filter: contrast(1.05) saturate(0.9); box-shadow: 0 0 80px rgba(0,0,0,0.9); }
+  .lightbox-meta { margin-top: 20px; display: flex; gap: 32px; align-items: center; }
+  .lightbox-caption { font-family: var(--serif); font-size: 0.95rem; font-style: italic; color: var(--dim); }
+  .lightbox-views { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.2em; color: var(--gold-dim); }
+  .lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); background: none; border: 1px solid var(--border); color: var(--dim); font-size: 1.2rem; width: 48px; height: 48px; cursor: pointer; transition: color 0.3s, border-color 0.3s; display: flex; align-items: center; justify-content: center; }
+  .lightbox-nav:hover { color: var(--gold); border-color: var(--gold-dim); }
+  #lb-prev { left: 20px; } #lb-next { right: 20px; }
+  #lb-close { position: absolute; top: 20px; right: 24px; background: none; border: none; color: var(--dim); font-size: 1.4rem; cursor: pointer; font-family: var(--mono); transition: color 0.3s; }
+  #lb-close:hover { color: var(--white); }
+
+  /* ABOUT */
+  #about { padding: 80px 40px; max-width: 680px; margin: 0 auto; text-align: center; border-top: 1px solid var(--border); }
+  .about-label { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; margin-bottom: 24px; }
+  .about-text { font-family: var(--serif); font-size: 1.15rem; font-weight: 300; line-height: 1.9; color: var(--text); }
+
+  /* FOOTER */
+  footer { padding: 40px; text-align: center; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.2em; color: var(--muted); border-top: 1px solid var(--border); }
+  footer span { color: var(--gold-dim); }
+
+  /* ADMIN */
+  #admin-panel { display: none; position: fixed; inset: 0; z-index: 1000; background: var(--black); overflow-y: auto; }
+  #admin-panel.active { display: block; }
+  .admin-header { background: var(--dark); border-bottom: 2px solid var(--gold-dim); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+  .admin-title { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; }
+  .admin-close { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.2em; cursor: pointer; background: none; border: 1px solid var(--border); padding: 6px 14px; color: var(--text); transition: all 0.3s; }
+  .admin-close:hover { color: var(--red); border-color: var(--red); }
+  .admin-body { padding: 40px; max-width: 860px; }
+  .admin-section-title { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; margin-bottom: 20px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .admin-form { margin-bottom: 56px; }
+  label { display: block; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.2em; color: var(--dim); text-transform: uppercase; margin-bottom: 8px; margin-top: 20px; }
+  input[type="text"], input[type="url"], select, textarea { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 12px 16px; font-family: var(--mono); font-size: 0.75rem; outline: none; transition: border-color 0.3s; appearance: none; }
+  input[type="text"]:focus, input[type="url"]:focus, select:focus, textarea:focus { border-color: var(--gold-dim); }
+  select option { background: var(--dark); }
+  textarea { resize: vertical; min-height: 80px; }
+  .admin-btn { margin-top: 20px; background: var(--gold); color: var(--black); border: none; padding: 12px 28px; font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; cursor: pointer; transition: background 0.3s; }
+  .admin-btn:hover { background: var(--white); }
+  .admin-btn.danger { background: var(--red); color: var(--white); margin-left: 12px; }
+  .admin-btn.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .admin-btn.secondary:hover { border-color: var(--gold-dim); color: var(--gold); background: transparent; }
+  .admin-msg { margin-top: 12px; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.1em; display: none; }
+  .admin-msg.success { color: var(--green); }
+  .admin-msg.error { color: var(--red); }
+
+  /* Cloudinary setup box */
+  .setup-box { background: var(--card); border: 1px solid var(--gold-dim); padding: 24px; margin-bottom: 32px; }
+  .setup-box-title { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.25em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; }
+  .setup-steps { font-family: var(--mono); font-size: 0.65rem; color: var(--dim); line-height: 2; letter-spacing: 0.05em; }
+  .setup-steps a { color: var(--gold); text-decoration: none; }
+  .setup-steps a:hover { text-decoration: underline; }
+  .cloudinary-status { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.15em; padding: 8px 14px; margin-top: 12px; display: inline-block; }
+  .cloudinary-status.configured { background: rgba(39,174,96,0.15); border: 1px solid var(--green); color: var(--green); }
+  .cloudinary-status.not-configured { background: rgba(192,57,43,0.1); border: 1px solid var(--red); color: var(--red); }
+
+  /* URL input rows */
+  .url-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  .url-row input { flex: 1; margin-top: 0; }
+  .url-row .remove-url { background: none; border: 1px solid var(--border); color: var(--dim); padding: 12px 14px; cursor: pointer; font-family: var(--mono); font-size: 0.7rem; transition: all 0.3s; white-space: nowrap; }
+  .url-row .remove-url:hover { border-color: var(--red); color: var(--red); }
+  .url-row .cover-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--gold-dim); cursor: pointer; flex-shrink: 0; transition: background 0.2s; }
+  .url-row .cover-dot.active { background: var(--gold); border-color: var(--gold); }
+  .add-url-btn { margin-top: 10px; background: none; border: 1px dashed var(--border); color: var(--dim); padding: 10px 20px; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.2em; cursor: pointer; width: 100%; transition: all 0.3s; text-transform: uppercase; }
+  .add-url-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+  /* Photo preview strip */
+  .url-preview-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px,1fr)); gap: 4px; margin-top: 12px; }
+  .url-preview-item { aspect-ratio: 1; overflow: hidden; position: relative; background: var(--card); }
+  .url-preview-item img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.7); }
+  .url-preview-item .preview-label { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.75); font-family: var(--mono); font-size: 0.45rem; letter-spacing: 0.1em; color: var(--dim); padding: 3px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .url-preview-item .cover-badge { position: absolute; top: 3px; left: 3px; background: var(--gold); color: var(--black); font-family: var(--mono); font-size: 0.4rem; padding: 2px 4px; }
+
+  /* Album list */
+  .album-admin-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .album-admin-item { background: var(--card); border: 1px solid var(--border); padding: 16px 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .album-admin-name { font-family: var(--serif); font-size: 1rem; color: var(--white); }
+  .album-admin-meta { font-family: var(--mono); font-size: 0.55rem; color: var(--dim); letter-spacing: 0.15em; margin-top: 4px; }
+  .album-admin-cover { font-family: var(--mono); font-size: 0.5rem; color: var(--gold-dim); letter-spacing: 0.1em; margin-top: 4px; }
+  .album-admin-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .album-action-btn { background: none; border: 1px solid var(--border); color: var(--dim); font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.1em; padding: 5px 10px; cursor: pointer; transition: all 0.3s; white-space: nowrap; }
+  .album-action-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+  .album-action-btn.del:hover { border-color: var(--red); color: var(--red); }
+
+  /* Analytics */
+  .stats-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .stats-table th { font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.2em; color: var(--gold); text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); text-transform: uppercase; }
+  .stats-table td { font-family: var(--mono); font-size: 0.6rem; color: var(--text); padding: 10px 14px; border-bottom: 1px solid #1a1a1a; }
+  .stats-table td.highlight { color: var(--gold); }
+  .stats-table tr:hover td { background: var(--card); }
+  .top-photo-preview { width: 40px; height: 40px; object-fit: cover; filter: brightness(0.8); display: block; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: var(--black); } ::-webkit-scrollbar-thumb { background: var(--border); } ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+
+  @media (max-width: 600px) {
+    header { padding: 16px 20px; }
+    #hero { padding: 40px 20px; }
+    #albums-section, .admin-body { padding-left: 20px; padding-right: 20px; }
+    #stats-bar { gap: 20px; padding: 20px; }
+    .url-row { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" id="site-logo">M<span>.</span>Photos</div>
+  <nav>
+    <a href="#albums-section">Albums</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<section id="hero">
+  <div id="hero-bg"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Portfolio — Visual Stories</p>
+    <h1 class="hero-title">Through<br>the <em>lens</em></h1>
+    <div class="hero-meta">
+      <span id="hero-album-count">— albums</span>
+      <span id="hero-photo-count">— photographs</span>
+    </div>
+  </div>
+  <div id="visit-count-display"></div>
+</section>
+
+<div id="stats-bar">
+  <div class="stat-item"><span class="stat-number" id="stat-visits">0</span><span class="stat-label">Total Visits</span></div>
+  <div class="stat-item"><span class="stat-number" id="stat-albums">0</span><span class="stat-label">Albums</span></div>
+  <div class="stat-item"><span class="stat-number" id="stat-photos">0</span><span class="stat-label">Photographs</span></div>
+  <div class="stat-item"><span class="stat-number" id="stat-views">0</span><span class="stat-label">Photo Views</span></div>
+</div>
+
+<section id="albums-section">
+  <div class="section-header">
+    <h2 class="section-title">Albums</h2>
+    <span class="section-count" id="albums-count-label">0 collections</span>
+  </div>
+  <div id="albums-grid"></div>
+</section>
+
+<section id="about">
+  <p class="about-label">About</p>
+  <p class="about-text" id="about-text">I photograph the world between moments — the pause before movement, the light before it shifts. Every frame is a decision to remember what time would otherwise erase.</p>
+</section>
+
+<footer>
+  <p>© 2026 <span id="footer-name">M. Photos</span> — All rights reserved</p>
+</footer>
+
+<!-- ALBUM VIEWER -->
+<div id="album-viewer">
+  <div class="viewer-header">
+    <span class="viewer-title" id="viewer-title"></span>
+    <button class="viewer-close" onclick="closeViewer()">✕ Close</button>
+  </div>
+  <div id="album-photos-grid"></div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+  <button id="lb-close" onclick="closeLightbox()">✕</button>
+  <button class="lightbox-nav" id="lb-prev" onclick="lightboxNav(-1)">‹</button>
+  <img id="lightbox-img" src="" alt="">
+  <div class="lightbox-meta">
+    <span class="lightbox-caption" id="lb-caption"></span>
+    <span class="lightbox-views" id="lb-views"></span>
+  </div>
+  <button class="lightbox-nav" id="lb-next" onclick="lightboxNav(1)">›</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel">
+  <div class="admin-header">
+    <span class="admin-title">⬡ Admin — Photography CMS</span>
+    <button class="admin-close" onclick="closeAdmin()">Exit Admin</button>
+  </div>
+  <div class="admin-body">
+
+    <!-- CLOUDINARY SETUP -->
+    <div class="admin-form">
+      <div class="admin-section-title">00 — Cloudinary Setup</div>
+      <div class="setup-box">
+        <div class="setup-box-title">How to get your Cloudinary URLs</div>
+        <div class="setup-steps">
+          1. Sign up free at <a href="https://cloudinary.com" target="_blank">cloudinary.com</a> (25 GB free)<br>
+          2. Go to <strong>Media Library</strong> → Upload your photos<br>
+          3. Click any photo → Copy the <strong>URL</strong> shown (ends in .jpg/.png/.webp)<br>
+          4. Paste those URLs below when creating albums<br>
+          <br>
+          💡 <strong>Tip:</strong> Use "t_auto" in the URL for auto-optimized delivery<br>
+          💡 Photos are stored on Cloudinary servers — visible to all visitors worldwide
+        </div>
+      </div>
+      <label>Your Cloudinary Cloud Name (optional — for auto-URL building)</label>
+      <input type="text" id="cloudinary-cloud-name" placeholder="e.g. dxyz1234abc">
+      <button class="admin-btn" onclick="saveCloudinaryConfig()">Save Config</button>
+      <div id="cloudinary-status" class="cloudinary-status not-configured">Not configured</div>
+    </div>
+
+    <!-- CREATE ALBUM -->
+    <div class="admin-form">
+      <div class="admin-section-title">01 — Create New Album</div>
+      <label>Album Name</label>
+      <input type="text" id="new-album-name" placeholder="e.g. Monsoon Streets">
+      <label>Description (optional)</label>
+      <textarea id="new-album-desc" placeholder="A short note about this series..."></textarea>
+      <label>Photo URLs — paste Cloudinary links (● = set as cover)</label>
+      <div id="url-rows-container"></div>
+      <button class="add-url-btn" onclick="addUrlRow('url-rows-container')">+ Add Photo URL</button>
+      <div class="url-preview-strip" id="url-preview-strip"></div>
+      <button class="admin-btn" onclick="createAlbum()">Create Album</button>
+      <p class="admin-msg success" id="create-msg">✓ Album created successfully</p>
+      <p class="admin-msg error" id="create-err"></p>
+    </div>
+
+    <!-- ADD TO EXISTING -->
+    <div class="admin-form">
+      <div class="admin-section-title">02 — Add Photos to Existing Album</div>
+      <label>Select Album</label>
+      <select id="upload-album-select"><option value="">— Choose album —</option></select>
+      <label>Photo URLs</label>
+      <div id="url-rows-container-2"></div>
+      <button class="add-url-btn" onclick="addUrlRow('url-rows-container-2')">+ Add Photo URL</button>
+      <div class="url-preview-strip" id="url-preview-strip-2"></div>
+      <button class="admin-btn" onclick="addPhotosToAlbum()">Add to Album</button>
+      <p class="admin-msg success" id="upload-msg">✓ Photos added</p>
+    </div>
+
+    <!-- MANAGE ALBUMS -->
+    <div class="admin-form">
+      <div class="admin-section-title">03 — Manage Albums</div>
+      <div class="album-admin-list" id="admin-album-list"></div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="admin-form">
+      <div class="admin-section-title">04 — Analytics — Most Viewed</div>
+      <table class="stats-table">
+        <thead><tr><th>Preview</th><th>Caption</th><th>Album</th><th>Views</th></tr></thead>
+        <tbody id="analytics-body"></tbody>
+      </table>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="admin-form">
+      <div class="admin-section-title">05 — Site Settings</div>
+      <label>Photographer / Site Name</label>
+      <input type="text" id="setting-name" placeholder="M. Photos">
+      <label>About Text</label>
+      <textarea id="setting-about"></textarea>
+      <button class="admin-btn" onclick="saveSettings()">Save Settings</button>
+      <p class="admin-msg success" id="settings-msg">✓ Settings saved</p>
+      <br><br>
+      <button class="admin-btn danger" onclick="clearAllData()">⚠ Reset All Data</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────
+let albums    = JSON.parse(localStorage.getItem('mph_albums')   || '[]');
+let settings  = JSON.parse(localStorage.getItem('mph_settings') || '{}');
+let photoViews= JSON.parse(localStorage.getItem('mph_views')    || '{}');
+let cloudCfg  = JSON.parse(localStorage.getItem('mph_cloud')    || '{}');
+
+const lbPhotos = [];
+let lbIndex = 0;
+
+// ─── BOOT ─────────────────────────────────────────────────────────
+(function init() {
+  // count visit
+  const v = (parseInt(localStorage.getItem('mph_visits') || '0')) + 1;
+  localStorage.setItem('mph_visits', v);
+
+  applySettings();
+  renderAlbums();
+  updateStats();
+
+  if (location.search.includes('admin')) openAdmin();
+
+  // keyboard nav
+  document.addEventListener('keydown', e => {
+    if (!document.getElementById('lightbox').classList.contains('active')) return;
+    if (e.key === 'ArrowRight') lightboxNav(1);
+    if (e.key === 'ArrowLeft')  lightboxNav(-1);
+    if (e.key === 'Escape')     closeLightbox();
+  });
+})();
+
+// ─── SETTINGS ─────────────────────────────────────────────────────
+function applySettings() {
+  if (settings.about) document.getElementById('about-text').textContent = settings.about;
+  if (settings.name) {
+    const parts = settings.name.split('.');
+    document.getElementById('site-logo').innerHTML = parts.length > 1
+      ? parts[0] + '<span>.</span>' + parts.slice(1).join('.')
+      : settings.name;
+    document.getElementById('footer-name').textContent = settings.name;
+    document.title = settings.name + ' — Photography';
+  }
+}
+
+function saveSettings() {
+  settings.about = document.getElementById('setting-about').value.trim();
+  settings.name  = document.getElementById('setting-name').value.trim();
+  localStorage.setItem('mph_settings', JSON.stringify(settings));
+  applySettings();
+  showMsg('settings-msg', true);
+}
+
+function saveCloudinaryConfig() {
+  cloudCfg.cloudName = document.getElementById('cloudinary-cloud-name').value.trim();
+  localStorage.setItem('mph_cloud', JSON.stringify(cloudCfg));
+  updateCloudinaryStatus();
+}
+
+function updateCloudinaryStatus() {
+  const el = document.getElementById('cloudinary-status');
+  if (cloudCfg.cloudName) {
+    el.textContent = '✓ Configured: ' + cloudCfg.cloudName;
+    el.className = 'cloudinary-status configured';
+  } else {
+    el.textContent = 'Not configured (you can still paste full URLs)';
+    el.className = 'cloudinary-status not-configured';
+  }
+}
+
+// ─── STATS ────────────────────────────────────────────────────────
+function updateStats() {
+  const visits     = parseInt(localStorage.getItem('mph_visits') || '0');
+  const totalPhotos= albums.reduce((s,a) => s + a.photos.length, 0);
+  const totalViews = Object.values(photoViews).reduce((s,v) => s + v, 0);
+  document.getElementById('stat-visits').textContent  = visits;
+  document.getElementById('stat-albums').textContent  = albums.length;
+  document.getElementById('stat-photos').textContent  = totalPhotos;
+  document.getElementById('stat-views').textContent   = totalViews;
+  document.getElementById('hero-album-count').textContent = albums.length + ' albums';
+  document.getElementById('hero-photo-count').textContent = totalPhotos + ' photographs';
+  document.getElementById('albums-count-label').textContent = albums.length + ' collections';
+  document.getElementById('visit-count-display').textContent = visits + ' visits';
+}
+
+// ─── RENDER ALBUMS ────────────────────────────────────────────────
+function renderAlbums() {
+  const grid = document.getElementById('albums-grid');
+  grid.innerHTML = '';
+
+  if (!albums.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;padding:80px 40px;text-align:center;font-family:var(--mono);font-size:0.65rem;letter-spacing:0.2em;color:var(--muted)">NO ALBUMS YET — VISIT <span style="color:var(--gold)">?ADMIN</span> TO ADD PHOTOS</div>';
+    return;
+  }
+
+  const firstAlbum = albums[0];
+  const heroCover  = firstAlbum.photos.find(p => p.id === firstAlbum.coverId) || firstAlbum.photos[0];
+  if (heroCover) document.getElementById('hero-bg').style.backgroundImage = `url(${heroCover.src})`;
+
+  albums.forEach(album => {
+    const cover = album.photos.find(p => p.id === album.coverId) || album.photos[0];
+    const card  = document.createElement('div');
+    card.className = 'album-card';
+
+    if (cover) {
+      card.innerHTML = `
+        <img class="album-cover" src="${optimizeUrl(cover.src, 600)}" alt="${album.name}" loading="lazy">
+        <div class="album-always-visible">
+          <div class="album-name">${album.name}</div>
+          <div class="album-info">${album.photos.length} frames</div>
+        </div>
+        <div class="album-overlay">
+          ${album.desc ? `<p style="font-family:var(--serif);font-size:0.85rem;color:var(--dim);margin-bottom:12px;font-style:italic">${album.desc}</p>` : ''}
+          <button class="album-open-btn" onclick="event.stopPropagation();openAlbum('${album.id}')">View Album →</button>
+        </div>`;
+    } else {
+      card.innerHTML = `
+        <div class="album-cover-placeholder">NO PHOTOS</div>
+        <div class="album-always-visible">
+          <div class="album-name">${album.name}</div>
+          <div class="album-info">0 frames</div>
+        </div>`;
+    }
+
+    card.addEventListener('click', () => openAlbum(album.id));
+    grid.appendChild(card);
+  });
+}
+
+// ─── CLOUDINARY URL OPTIMIZER ─────────────────────────────────────
+// Adds Cloudinary transformations if it's a Cloudinary URL
+function optimizeUrl(url, width) {
+  if (!url) return url;
+  if (url.includes('res.cloudinary.com')) {
+    return url.replace('/upload/', `/upload/w_${width},c_limit,q_auto,f_auto/`);
+  }
+  return url;
+}
+
+// ─── ALBUM VIEWER ─────────────────────────────────────────────────
+function openAlbum(albumId) {
+  const album = albums.find(a => a.id === albumId);
+  if (!album) return;
+  document.getElementById('viewer-title').textContent = album.name;
+  const grid = document.getElementById('album-photos-grid');
+  grid.innerHTML = '';
+
+  album.photos.forEach((photo, i) => {
+    const views = photoViews[photo.id] || 0;
+    const div   = document.createElement('div');
+    div.className = 'photo-thumb';
+    div.innerHTML = `
+      <img src="${optimizeUrl(photo.src, 400)}" alt="${photo.caption||''}" loading="lazy">
+      <div class="photo-view-count">${views} views</div>`;
+    div.addEventListener('click', () => openLightbox(album, i));
+    grid.appendChild(div);
+  });
+
+  document.getElementById('album-viewer').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeViewer() {
+  document.getElementById('album-viewer').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+// ─── LIGHTBOX ─────────────────────────────────────────────────────
+function openLightbox(album, index) {
+  lbPhotos.length = 0;
+  album.photos.forEach(p => lbPhotos.push(p));
+  lbIndex = index;
+  showLbPhoto();
+  document.getElementById('lightbox').classList.add('active');
+}
+
+function showLbPhoto() {
+  const photo = lbPhotos[lbIndex];
+  if (!photo) return;
+  photoViews[photo.id] = (photoViews[photo.id] || 0) + 1;
+  localStorage.setItem('mph_views', JSON.stringify(photoViews));
+  updateStats();
+  document.getElementById('lightbox-img').src = optimizeUrl(photo.src, 1400);
+  document.getElementById('lb-caption').textContent = photo.caption || '';
+  document.getElementById('lb-views').textContent   = `${photoViews[photo.id]} views`;
+
+  // refresh view count in thumb
+  const thumbCounts = document.querySelectorAll('.photo-view-count');
+  if (thumbCounts[lbIndex]) thumbCounts[lbIndex].textContent = `${photoViews[photo.id]} views`;
+}
+
+function lightboxNav(dir) {
+  lbIndex = (lbIndex + dir + lbPhotos.length) % lbPhotos.length;
+  showLbPhoto();
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+  document.getElementById('lightbox-img').src = '';
+}
+
+// ─── ADMIN ────────────────────────────────────────────────────────
+function openAdmin() {
+  document.getElementById('admin-panel').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  populateAlbumSelect();
+  renderAdminAlbums();
+  renderAnalytics();
+  populateSettings();
+  updateCloudinaryStatus();
+  if (cloudCfg.cloudName) document.getElementById('cloudinary-cloud-name').value = cloudCfg.cloudName;
+  // seed initial URL rows
+  if (!document.getElementById('url-rows-container').children.length) addUrlRow('url-rows-container');
+  if (!document.getElementById('url-rows-container-2').children.length) addUrlRow('url-rows-container-2');
+}
+
+function closeAdmin() {
+  document.getElementById('admin-panel').classList.remove('active');
+  document.body.style.overflow = '';
+  history.replaceState({}, '', location.pathname);
+}
+
+function populateSettings() {
+  document.getElementById('setting-about').value = settings.about || '';
+  document.getElementById('setting-name').value  = settings.name  || '';
+}
+
+function populateAlbumSelect() {
+  const sel = document.getElementById('upload-album-select');
+  sel.innerHTML = '<option value="">— Choose album —</option>' +
+    albums.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+}
+
+// ─── URL ROWS ─────────────────────────────────────────────────────
+let coverIndices = { 'url-rows-container': 0, 'url-rows-container-2': null };
+
+function addUrlRow(containerId) {
+  const container = document.getElementById(containerId);
+  const idx = container.children.length;
+  const row = document.createElement('div');
+  row.className = 'url-row';
+  row.dataset.idx = idx;
+
+  const isCover = (containerId === 'url-rows-container' && idx === 0);
+  row.innerHTML = `
+    <div class="cover-dot ${isCover ? 'active' : ''}" title="Set as album cover" onclick="setCoverDot('${containerId}', ${idx})"></div>
+    <input type="url" placeholder="https://res.cloudinary.com/your-cloud/image/upload/v.../photo.jpg" oninput="previewUrl(this, '${containerId}')">
+    <input type="text" style="max-width:160px" placeholder="Caption (optional)">
+    <button class="remove-url" onclick="this.closest('.url-row').remove(); updatePreviewStrip('${containerId}')">Remove</button>
+  `;
+  container.appendChild(row);
+}
+
+function setCoverDot(containerId, idx) {
+  coverIndices[containerId] = idx;
+  const dots = document.querySelectorAll(`#${containerId} .cover-dot`);
+  dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+}
+
+function previewUrl(input, containerId) {
+  const stripId = containerId === 'url-rows-container' ? 'url-preview-strip' : 'url-preview-strip-2';
+  updatePreviewStrip(containerId);
+}
+
+function updatePreviewStrip(containerId) {
+  const stripId = containerId === 'url-rows-container' ? 'url-preview-strip' : 'url-preview-strip-2';
+  const strip   = document.getElementById(stripId);
+  const rows    = document.querySelectorAll(`#${containerId} .url-row`);
+  strip.innerHTML = '';
+
+  rows.forEach((row, i) => {
+    const url     = row.querySelector('input[type="url"]').value.trim();
+    const caption = row.querySelectorAll('input')[1].value.trim();
+    if (!url) return;
+    const isCover = (coverIndices[containerId] === i);
+    const div = document.createElement('div');
+    div.className = 'url-preview-item';
+    div.innerHTML = `
+      <img src="${optimizeUrl(url, 120)}" alt="" onerror="this.style.display='none'">
+      ${isCover ? '<span class="cover-badge">COVER</span>' : ''}
+      <div class="preview-label">${caption || url.split('/').pop()}</div>
+    `;
+    strip.appendChild(div);
+  });
+}
+
+function getUrlRowsData(containerId) {
+  const rows = document.querySelectorAll(`#${containerId} .url-row`);
+  return Array.from(rows).map((row, i) => {
+    const url     = row.querySelector('input[type="url"]').value.trim();
+    const caption = row.querySelectorAll('input')[1].value.trim();
+    return url ? { url, caption, iscover: coverIndices[containerId] === i } : null;
+  }).filter(Boolean);
+}
+
+// ─── CREATE ALBUM ─────────────────────────────────────────────────
+function createAlbum() {
+  const name = document.getElementById('new-album-name').value.trim();
+  if (!name) return showErr('create-err', 'Enter an album name.');
+  const data = getUrlRowsData('url-rows-container');
+  if (!data.length) return showErr('create-err', 'Add at least one photo URL.');
+
+  const coverItem = data.find(d => d.iscover) || data[0];
+  const album = {
+    id: 'alb_' + Date.now(),
+    name,
+    desc: document.getElementById('new-album-desc').value.trim(),
+    coverId: null,
+    photos: []
+  };
+
+  data.forEach(d => {
+    const photo = { id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2), src: d.url, caption: d.caption };
+    album.photos.push(photo);
+    if (d === coverItem) album.coverId = photo.id;
+  });
+
+  albums.push(album);
+  saveAlbums();
+
+  // reset form
+  document.getElementById('new-album-name').value = '';
+  document.getElementById('new-album-desc').value = '';
+  document.getElementById('url-rows-container').innerHTML = '';
+  document.getElementById('url-preview-strip').innerHTML = '';
+  coverIndices['url-rows-container'] = 0;
+  addUrlRow('url-rows-container');
+
+  renderAlbums(); renderAdminAlbums(); populateAlbumSelect(); updateStats();
+  showMsg('create-msg', true);
+}
+
+// ─── ADD TO ALBUM ─────────────────────────────────────────────────
+function addPhotosToAlbum() {
+  const albumId = document.getElementById('upload-album-select').value;
+  if (!albumId) return alert('Select an album.');
+  const data = getUrlRowsData('url-rows-container-2');
+  if (!data.length) return alert('Add at least one photo URL.');
+
+  const album = albums.find(a => a.id === albumId);
+  data.forEach(d => {
+    album.photos.push({ id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2), src: d.url, caption: d.caption });
+  });
+  if (!album.coverId && album.photos.length) album.coverId = album.photos[0].id;
+
+  saveAlbums();
+  document.getElementById('url-rows-container-2').innerHTML = '';
+  document.getElementById('url-preview-strip-2').innerHTML = '';
+  addUrlRow('url-rows-container-2');
+
+  renderAlbums(); renderAdminAlbums(); updateStats();
+  showMsg('upload-msg', true);
+}
+
+// ─── MANAGE ALBUMS ────────────────────────────────────────────────
+function renderAdminAlbums() {
+  const list = document.getElementById('admin-album-list');
+  if (!albums.length) {
+    list.innerHTML = '<p style="font-family:var(--mono);font-size:0.6rem;color:var(--muted)">No albums yet.</p>';
+    return;
+  }
+  list.innerHTML = albums.map(a => {
+    const cover = a.photos.find(p => p.id === a.coverId) || a.photos[0];
+    return `
+    <div class="album-admin-item">
+      <div>
+        <div class="album-admin-name">${a.name}</div>
+        <div class="album-admin-meta">${a.photos.length} photos${a.desc ? ' — ' + a.desc : ''}</div>
+        ${cover ? `<div class="album-admin-cover">Cover: ${cover.src.split('/').pop().split('?')[0]}</div>` : ''}
+      </div>
+      <div class="album-admin-actions">
+        <button class="album-action-btn del" onclick="deleteAlbum('${a.id}')">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteAlbum(id) {
+  if (!confirm('Delete this album?')) return;
+  albums = albums.filter(a => a.id !== id);
+  saveAlbums(); renderAlbums(); renderAdminAlbums(); populateAlbumSelect(); updateStats();
+}
+
+function clearAllData() {
+  if (!confirm('This deletes all albums and settings. Are you sure?')) return;
+  localStorage.clear(); location.reload();
+}
+
+// ─── ANALYTICS ────────────────────────────────────────────────────
+function renderAnalytics() {
+  const tbody = document.getElementById('analytics-body');
+  const entries = [];
+  albums.forEach(album => {
+    album.photos.forEach(photo => {
+      entries.push({ src: photo.src, caption: photo.caption || '—', album: album.name, views: photoViews[photo.id] || 0 });
+    });
+  });
+  entries.sort((a, b) => b.views - a.views);
+
+  if (!entries.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted)">No data yet — views are tracked when visitors open photos</td></tr>';
+    return;
+  }
+  tbody.innerHTML = entries.slice(0, 20).map(e => `
+    <tr>
+      <td><img class="top-photo-preview" src="${optimizeUrl(e.src, 80)}" onerror="this.style.display='none'"></td>
+      <td>${e.caption}</td>
+      <td>${e.album}</td>
+      <td class="highlight">${e.views}</td>
+    </tr>`).join('');
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────────
+function saveAlbums() { localStorage.setItem('mph_albums', JSON.stringify(albums)); }
+
+function showMsg(id, isSuccess) {
+  const el = document.getElementById(id);
+  el.className = 'admin-msg ' + (isSuccess ? 'success' : 'error');
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = '✕ ' + msg;
+  el.className = 'admin-msg error';
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+</script>
+</body>
+</html>
